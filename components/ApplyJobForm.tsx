@@ -49,7 +49,7 @@ export default function ApplyJobForm({ jobId }: ApplyJobFormProps) {
       onSubmit={handleSubmit(onSubmit)}
       className="mt-8 space-y-4 border-t border-slate-100 pt-6"
     >
-      <h2 className="text-lg font-semibold text-slate-900">Apply for this job</h2>
+      <h2 className="text-lg font-semibold text-green-800">Apply for this job</h2>
       <div>
         <label
           htmlFor={`cover-letter-${jobId}`}

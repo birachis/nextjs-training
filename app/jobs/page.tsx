@@ -35,7 +35,7 @@ export default async function JobsPage() {
               <article className="card card-hover group p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="font-semibold text-slate-900 transition-colors group-hover:text-brand-600">
+                    <h2 className="font-semibold text-slate-400 transition-colors group-hover:text-brand-600">
                       {job.title}
                     </h2>
                     {job.description && (
