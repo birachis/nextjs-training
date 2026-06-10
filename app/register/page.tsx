@@ -49,79 +49,91 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-10 bg-gray-50">
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-md space-y-5 bg-white p-8 rounded-2xl shadow"
+        className="card w-full max-w-md space-y-5 p-8 shadow-md"
       >
-        <div>
-          <h1 className="text-4xl font-bold">Create Account</h1>
-          <p className="text-gray-500 mt-2">Join FreelanceHub today</p>
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Create your account
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Join FreelanceHub and start finding work
+          </p>
         </div>
 
         <div>
+          <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Full name
+          </label>
           <input
+            id="name"
             type="text"
-            placeholder="Full Name"
-            className="w-full border p-4 rounded-xl"
+            placeholder="Jane Doe"
+            className="input-field"
             {...register("name")}
           />
           {errors.name && (
-            <p className="text-red-500 text-sm mt-1">{errors.name.message}</p>
+            <p className="mt-1.5 text-sm text-red-600">{errors.name.message}</p>
           )}
         </div>
 
         <div>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Email
+          </label>
           <input
+            id="email"
             type="email"
-            placeholder="Email"
-            className="w-full border p-4 rounded-xl"
+            placeholder="you@example.com"
+            className="input-field"
             {...register("email")}
           />
           {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+            <p className="mt-1.5 text-sm text-red-600">{errors.email.message}</p>
           )}
         </div>
 
         <div>
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Password
+          </label>
           <input
+            id="password"
             type="password"
-            placeholder="Password"
-            className="w-full border p-4 rounded-xl"
+            placeholder="••••••••"
+            className="input-field"
             {...register("password")}
           />
           {errors.password && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="mt-1.5 text-sm text-red-600">
               {errors.password.message}
             </p>
           )}
         </div>
 
         <div>
-          <select
-            className="w-full border p-4 rounded-xl"
-            {...register("role")}
-          >
+          <label htmlFor="role" className="mb-1.5 block text-sm font-medium text-slate-700">
+            I am a
+          </label>
+          <select id="role" className="input-field" {...register("role")}>
             <option value="FREELANCER">Freelancer</option>
             <option value="CLIENT">Client</option>
           </select>
           {errors.role && (
-            <p className="text-red-500 text-sm mt-1">{errors.role.message}</p>
+            <p className="mt-1.5 text-sm text-red-600">{errors.role.message}</p>
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blue-600 text-white p-4 rounded-xl disabled:opacity-50"
-        >
-          {isSubmitting ? "Creating Account..." : "Register"}
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-3">
+          {isSubmitting ? "Creating account..." : "Create account"}
         </button>
 
-        <p className="text-center text-gray-500 text-sm">
+        <p className="text-center text-sm text-slate-500">
           Already have an account?{" "}
-          <Link href="/login" className="text-blue-600 hover:underline">
-            Login
+          <Link href="/login" className="font-medium text-brand-600 hover:text-brand-700">
+            Sign in
           </Link>
         </p>
       </form>

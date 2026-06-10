@@ -1,22 +1,10 @@
-import EditJobForm
-  from "@/components/EditJobForm"
+import Link from "next/link"
+import { notFound, redirect } from "next/navigation"
 
-async function getJob(
-  jobId: string
-) {
-  const response = await fetch(
-    `http://localhost:3000/api/jobs/${jobId}`,
-    {
-      cache: "no-store",
-    }
-  )
-
-  if (!response.ok) {
-    throw new Error("Job not found")
-  }
-
-  return response.json()
-}
+import EditJobForm from "@/components/EditJobForm"
+import { getJobById } from "@/lib/api/jobs.server"
+import { isClient } from "@/lib/auth/roles"
+import { getServerSession } from "@/lib/auth/session.server"
 
 export default async function EditPage({
   params,
@@ -25,22 +13,33 @@ export default async function EditPage({
     jobId: string
   }>
 }) {
-  const { jobId } =
-    await params
+  const { jobId } = await params
+  const [job, session] = await Promise.all([getJobById(jobId), getServerSession()])
 
-  const job =
-    await getJob(jobId)
+  if (!job) {
+    notFound()
+  }
+
+  const user = session?.user
+
+  if (!user || !isClient(user.role) || user.id !== job.clientId) {
+    redirect(`/jobs/${jobId}`)
+  }
 
   return (
-    <div className="max-w-3xl mx-auto p-8">
-      <h1 className="text-4xl font-bold mb-6">
-        Edit Job
-      </h1>
+    <div className="page-container max-w-3xl">
+      <Link
+        href="/jobs"
+        className="mb-6 inline-flex items-center text-sm font-medium text-slate-500 transition-colors hover:text-brand-600"
+      >
+        &larr; Back to jobs
+      </Link>
+      <div className="mb-8">
+        <h1 className="page-title">Edit job</h1>
+        <p className="mt-2 text-slate-600">Update your job listing details</p>
+      </div>
 
-      <EditJobForm
-        jobId={jobId}
-        job={job}
-      />
+      <EditJobForm jobId={jobId} job={job} />
     </div>
   )
 }

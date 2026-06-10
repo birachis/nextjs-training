@@ -1,6 +1,7 @@
 import { NextRequest } from "next/server"
 
 import { auth } from "@/lib/auth"
+import { isClient } from "@/lib/auth/roles"
 import { createJobSchema } from "@/lib/validations/job.schema"
 import { createJob, getJobs } from "@/services/jobs.service"
 
@@ -29,6 +30,13 @@ export async function POST(request: NextRequest) {
       return Response.json(
         { error: "You must be logged in to create a job" },
         { status: 401 },
+      )
+    }
+
+    if (!isClient(session.user.role)) {
+      return Response.json(
+        { error: "Only clients can post jobs" },
+        { status: 403 },
       )
     }
 

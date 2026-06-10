@@ -43,57 +43,62 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-10 bg-gray-50">
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-12">
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="w-full max-w-md space-y-5 bg-white p-8 rounded-2xl shadow"
+        className="card w-full max-w-md space-y-5 p-8 shadow-md"
       >
-        <div>
-          <h1 className="text-4xl font-bold">Welcome Back</h1>
-
-          <p className="text-gray-500 mt-2">
-            Login to your FreelanceHub account
+        <div className="text-center">
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+            Welcome back
+          </h1>
+          <p className="mt-2 text-sm text-slate-500">
+            Sign in to your FreelanceHub account
           </p>
         </div>
 
         <div>
+          <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Email
+          </label>
           <input
+            id="email"
             type="email"
-            placeholder="Email"
-            className="w-full border p-4 rounded-xl"
+            placeholder="you@example.com"
+            className="input-field"
             {...register("email")}
           />
           {errors.email && (
-            <p className="text-red-500 text-sm mt-1">{errors.email.message}</p>
+            <p className="mt-1.5 text-sm text-red-600">{errors.email.message}</p>
           )}
         </div>
 
         <div>
+          <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+            Password
+          </label>
           <input
+            id="password"
             type="password"
-            placeholder="Password"
-            className="w-full border p-4 rounded-xl"
+            placeholder="••••••••"
+            className="input-field"
             {...register("password")}
           />
           {errors.password && (
-            <p className="text-red-500 text-sm mt-1">
+            <p className="mt-1.5 text-sm text-red-600">
               {errors.password.message}
             </p>
           )}
         </div>
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="w-full bg-blue-600 text-white p-4 rounded-xl disabled:opacity-50"
-        >
-          {isSubmitting ? "Logging in..." : "Login"}
+        <button type="submit" disabled={isSubmitting} className="btn-primary w-full py-3">
+          {isSubmitting ? "Signing in..." : "Sign in"}
         </button>
 
-        <p className="text-center text-gray-500 text-sm">
+        <p className="text-center text-sm text-slate-500">
           Don&apos;t have an account?{" "}
-          <Link href="/register" className="text-blue-600 hover:underline">
-            Register
+          <Link href="/register" className="font-medium text-brand-600 hover:text-brand-700">
+            Create one
           </Link>
         </p>
       </form>

@@ -1,13 +1,11 @@
 "use client"
 
-import { useRouter }
-  from "next/navigation"
+import { useRouter } from "next/navigation"
 
-import JobForm,
-{
-  JobFormData
-}
-from "./JobForm"
+import { updateJob } from "@/lib/api/jobs.client"
+import { formatApiError } from "@/lib/format-api-error"
+
+import JobForm, { JobFormData } from "./JobForm"
 
 export default function EditJobForm({
   jobId,
@@ -16,30 +14,13 @@ export default function EditJobForm({
   jobId: string
   job: JobFormData
 }) {
-  const router =
-    useRouter()
+  const router = useRouter()
 
-  async function updateJob(
-    data: JobFormData
-  ) {
-    const response =
-      await fetch(
-        `/api/jobs/${jobId}`,
-        {
-          method: "PUT",
-          credentials: "include",
-          headers: {
-            "Content-Type":
-              "application/json",
-          },
-          body: JSON.stringify(data),
-        }
-      )
+  async function handleUpdateJob(data: JobFormData) {
+    const result = await updateJob(jobId, data)
 
-    if (!response.ok) {
-      alert(
-        "Failed to update job"
-      )
+    if ("error" in result) {
+      alert(formatApiError(result.error))
       return
     }
 
@@ -49,7 +30,7 @@ export default function EditJobForm({
   return (
     <JobForm
       defaultValues={job}
-      onSubmit={updateJob}
+      onSubmit={handleUpdateJob}
       buttonText="Update Job"
     />
   )

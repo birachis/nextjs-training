@@ -18,12 +18,45 @@ export async function createJob(
 export async function getJobs() {
   return prisma.job.findMany({
     include: {
-      client: true
+      client: true,
     },
     orderBy: {
-      createdAt: "desc"
-    }
+      createdAt: "desc",
+    },
   })
+}
+
+export async function getJobsByClientId(clientId: string) {
+  return prisma.job.findMany({
+    where: { clientId },
+    include: {
+      client: true,
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  })
+}
+
+export async function getAppliedJobsByFreelancerId(freelancerId: string) {
+  const applications = await prisma.application.findMany({
+    where: { freelancerId },
+    include: {
+      job: {
+        include: {
+          client: true,
+          applications: {
+            select: { freelancerId: true },
+          },
+        },
+      },
+    },
+    orderBy: {
+      createdAt: "desc",
+    },
+  })
+
+  return applications.map((application) => application.job)
 }
 
 export async function getJobById(
@@ -35,7 +68,20 @@ export async function getJobById(
     },
     include: {
       client: true,
-      applications: true
+      applications: {
+        include: {
+          freelancer: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+            },
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
     }
   })
 }
@@ -56,12 +102,13 @@ export async function updateJob(
   })
 }
 
-export async function deleteJob(
-  jobId: string
-) {
-  return prisma.job.delete({
-    where: {
-      id: jobId
-    }
-  })
+export async function deleteJob(jobId: string) {
+  return prisma.$transaction([
+    prisma.application.deleteMany({
+      where: { jobId },
+    }),
+    prisma.job.delete({
+      where: { id: jobId },
+    }),
+  ])
 }

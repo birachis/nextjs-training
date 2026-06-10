@@ -1,12 +1,11 @@
+import { auth } from "@/lib/auth"
+import { isClient } from "@/lib/auth/roles"
+import { createJobSchema } from "@/lib/validations/job.schema"
 import {
+  deleteJob,
   getJobById,
   updateJob,
-  deleteJob,
 } from "@/services/jobs.service"
-
-import {
-  createJobSchema,
-} from "@/lib/validations/job.schema"
 
 export async function GET(
   request: Request,
@@ -63,11 +62,40 @@ export async function PUT(
   }
 ) {
   try {
-    const { jobId } =
-      await params
+    const { jobId } = await params
 
-    const body =
-      await request.json()
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    })
+
+    if (!session?.user) {
+      return Response.json(
+        { error: "You must be logged in to edit a job" },
+        { status: 401 },
+      )
+    }
+
+    if (!isClient(session.user.role)) {
+      return Response.json(
+        { error: "Only clients can edit jobs" },
+        { status: 403 },
+      )
+    }
+
+    const existingJob = await getJobById(jobId)
+
+    if (!existingJob) {
+      return Response.json({ error: "Job not found" }, { status: 404 })
+    }
+
+    if (existingJob.clientId !== session.user.id) {
+      return Response.json(
+        { error: "You can only edit your own jobs" },
+        { status: 403 },
+      )
+    }
+
+    const body = await request.json()
 
     const validated =
       createJobSchema.safeParse(
@@ -118,24 +146,46 @@ export async function DELETE(
   }
 ) {
   try {
-    const { jobId } =
-      await params
+    const { jobId } = await params
+
+    const session = await auth.api.getSession({
+      headers: request.headers,
+    })
+
+    if (!session?.user) {
+      return Response.json(
+        { error: "You must be logged in to delete a job" },
+        { status: 401 },
+      )
+    }
+
+    if (!isClient(session.user.role)) {
+      return Response.json(
+        { error: "Only clients can delete jobs" },
+        { status: 403 },
+      )
+    }
+
+    const existingJob = await getJobById(jobId)
+
+    if (!existingJob) {
+      return Response.json({ error: "Job not found" }, { status: 404 })
+    }
+
+    if (existingJob.clientId !== session.user.id) {
+      return Response.json(
+        { error: "You can only delete your own jobs" },
+        { status: 403 },
+      )
+    }
 
     await deleteJob(jobId)
 
-    return Response.json({
-      success: true,
-    })
-
+    return Response.json({ success: true })
   } catch {
     return Response.json(
-      {
-        error:
-          "Failed to delete job",
-      },
-      {
-        status: 500,
-      }
+      { error: "Failed to delete job" },
+      { status: 500 },
     )
   }
 }
