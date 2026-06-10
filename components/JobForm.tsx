@@ -31,47 +31,56 @@ export default function JobForm({
   })
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+    <form onSubmit={handleSubmit(onSubmit)} className="card space-y-5 p-6">
       <div>
+        <label htmlFor="title" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Job title
+        </label>
         <input
-          placeholder="Job Title"
-          className="w-full border p-4 rounded-xl"
+          id="title"
+          placeholder="e.g. Full Stack Developer"
+          className="input-field"
           {...register("title")}
         />
         {errors.title && (
-          <p className="text-red-500 text-sm mt-1">{errors.title.message}</p>
+          <p className="mt-1.5 text-sm text-red-600">{errors.title.message}</p>
         )}
       </div>
 
       <div>
+        <label htmlFor="description" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Description
+        </label>
         <textarea
-          placeholder="Job Description"
-          className="w-full border p-4 rounded-xl h-40"
+          id="description"
+          placeholder="Describe the project, requirements, and timeline..."
+          className="input-field h-36 resize-y"
           {...register("description")}
         />
         {errors.description && (
-          <p className="text-red-500 text-sm mt-1">
+          <p className="mt-1.5 text-sm text-red-600">
             {errors.description.message}
           </p>
         )}
       </div>
 
       <div>
+        <label htmlFor="budget" className="mb-1.5 block text-sm font-medium text-slate-700">
+          Budget (ETB)
+        </label>
         <input
+          id="budget"
           type="number"
-          placeholder="Budget"
-          className="w-full border p-4 rounded-xl"
+          placeholder="50000"
+          className="input-field"
           {...register("budget", { valueAsNumber: true })}
         />
         {errors.budget && (
-          <p className="text-red-500 text-sm mt-1">{errors.budget.message}</p>
+          <p className="mt-1.5 text-sm text-red-600">{errors.budget.message}</p>
         )}
       </div>
 
-      <button
-        disabled={isSubmitting}
-        className="bg-blue-600 text-white px-6 py-4 rounded-xl disabled:opacity-50"
-      >
+      <button type="submit" disabled={isSubmitting} className="btn-primary px-6 py-3">
         {isSubmitting ? "Saving..." : buttonText}
       </button>
     </form>

@@ -1,15 +1,15 @@
+import { NextRequest } from "next/server"
+
+import { requireJobOwnerFromRequest } from "@/lib/server/session-request"
+import { createJobSchema } from "@/lib/validations/job.schema"
 import {
+  deleteJob,
   getJobById,
   updateJob,
-  deleteJob,
 } from "@/services/jobs.service"
 
-import {
-  createJobSchema,
-} from "@/lib/validations/job.schema"
-
 export async function GET(
-  request: Request,
+  _request: Request,
   {
     params,
   }: {
@@ -19,41 +19,21 @@ export async function GET(
   }
 ) {
   try {
-    const { jobId } =
-      await params
-
-    const job =
-      await getJobById(jobId)
+    const { jobId } = await params
+    const job = await getJobById(jobId)
 
     if (!job) {
-      return Response.json(
-        {
-          error:
-            "Job not found",
-        },
-        {
-          status: 404,
-        }
-      )
+      return Response.json({ error: "Job not found" }, { status: 404 })
     }
 
     return Response.json(job)
-
   } catch {
-    return Response.json(
-      {
-        error:
-          "Failed to fetch job",
-      },
-      {
-        status: 500,
-      }
-    )
+    return Response.json({ error: "Failed to fetch job" }, { status: 500 })
   }
 }
 
 export async function PUT(
-  request: Request,
+  request: NextRequest,
   {
     params,
   }: {
@@ -63,52 +43,38 @@ export async function PUT(
   }
 ) {
   try {
-    const { jobId } =
-      await params
+    const { jobId } = await params
+    const ownerResult = await requireJobOwnerFromRequest(request, jobId)
 
-    const body =
-      await request.json()
+    if ("error" in ownerResult) {
+      return ownerResult.error
+    }
 
-    const validated =
-      createJobSchema.safeParse(
-        body
-      )
+    const body = await request.json()
+    const validated = createJobSchema.safeParse({
+      ...body,
+      budget: Number(body.budget),
+    })
 
     if (!validated.success) {
       return Response.json(
-        {
-          error:
-            validated.error.flatten(),
-        },
-        {
-          status: 400,
-        }
+        { error: validated.error.flatten() },
+        { status: 400 }
       )
     }
 
-    const job =
-      await updateJob(
-        jobId,
-        validated.data
-      )
+    const job = await updateJob(jobId, validated.data)
 
     return Response.json(job)
+  } catch (error) {
+    console.error("Failed to update job:", error)
 
-  } catch {
-    return Response.json(
-      {
-        error:
-          "Failed to update job",
-      },
-      {
-        status: 500,
-      }
-    )
+    return Response.json({ error: "Failed to update job" }, { status: 500 })
   }
 }
 
 export async function DELETE(
-  request: Request,
+  request: NextRequest,
   {
     params,
   }: {
@@ -118,24 +84,19 @@ export async function DELETE(
   }
 ) {
   try {
-    const { jobId } =
-      await params
+    const { jobId } = await params
+    const ownerResult = await requireJobOwnerFromRequest(request, jobId)
+
+    if ("error" in ownerResult) {
+      return ownerResult.error
+    }
 
     await deleteJob(jobId)
 
-    return Response.json({
-      success: true,
-    })
+    return Response.json({ success: true })
+  } catch (error) {
+    console.error("Failed to delete job:", error)
 
-  } catch {
-    return Response.json(
-      {
-        error:
-          "Failed to delete job",
-      },
-      {
-        status: 500,
-      }
-    )
+    return Response.json({ error: "Failed to delete job" }, { status: 500 })
   }
 }

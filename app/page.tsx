@@ -1,91 +1,117 @@
-"use client";
-import JobCard from "@/components/JobCard";
-import { useEffect, useState } from "react";
-import Loading from "./loading";
+import Link from "next/link"
 
-export default function Home() {
-  const [loading, setLoading] = useState(true);
+import JobCard from "@/components/JobCard"
+import { getJobs } from "@/lib/api/jobs.server"
+import { isClient, isFreelancer } from "@/lib/auth/roles"
+import { getSession } from "@/lib/server/session"
+import {
+  getAppliedJobsByFreelancerId,
+  getJobsByClientId,
+} from "@/services/jobs.service"
 
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setLoading(false);
-    }, 500);
+type HomeJob = {
+  id: string
+  title: string
+  budget: number
+  client: { name: string }
+  applications?: { freelancerId: string }[]
+}
 
-    return () => clearTimeout(timer);
-  }, []);
+export default async function Home() {
+  const [jobs, session] = await Promise.all([getJobs(), getSession()])
+  const user = session?.user
 
-  if (loading) {
-    return <Loading />;
+  let featuredJobs: HomeJob[] = jobs.slice(0, 2)
+  let featuredTitle = "Featured Jobs"
+  let featuredEmpty = "No featured jobs yet."
+  let featuredCountLabel = `${featuredJobs.length} open`
+  let featuredBadge: string | undefined = "Featured"
+
+  if (isClient(user?.role)) {
+    featuredJobs = await getJobsByClientId(user.id)
+    featuredTitle = "Your Jobs"
+    featuredEmpty = "You haven't posted any jobs yet."
+    featuredCountLabel = `${featuredJobs.length} posted`
+    featuredBadge = "Your job"
+  } else if (isFreelancer(user?.role)) {
+    featuredJobs = await getAppliedJobsByFreelancerId(user.id)
+    featuredTitle = "Applied Jobs"
+    featuredEmpty = "You haven't applied to any jobs yet."
+    featuredCountLabel = `${featuredJobs.length} applied`
+    featuredBadge = "Applied"
   }
 
-  const jobs = [
-    {
-      id: 1,
-      title: "Full Stack Developer",
-      company: "Ethiopian Airlines",
-      budget: 50000,
-      featured: true,
-    },
-    {
-      id: 2,
-      title: "Build a Next.js App",
-      company: "Tech Co.",
-      budget: 7000,
-      featured: true,
-    },
-    {
-      id: 3,
-      title: "Spring boot java",
-      company: "Osta",
-      budget: 5000,
-      featured: false,
-    },
-    {
-      id: 4,
-      title: "Dotnet Developer",
-      company: "Addis Ababa University",
-      budget: 50000,
-      featured: false,
-    },
-  ];
-
-  const featuredJobs = jobs.filter((job) => job.featured);
-
   return (
-    <>
+    <div className="page-container">
+      <section className="mb-12 text-center">
+        <h1 className="mx-auto max-w-2xl text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
+          Find work you love.{" "}
+          <span className="text-brand-600">Hire talent you trust.</span>
+        </h1>
+        <p className="mx-auto mt-4 max-w-xl text-lg text-slate-600">
+          Browse featured projects, apply in one click, and grow your freelance
+          career.
+        </p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <Link href="/jobs" className="btn-primary px-6 py-3">
+            Browse all jobs
+          </Link>
+        </div>
+      </section>
 
-      <main className="flex-1 max-w-5xl mx-auto px-4 py-8">
-        <section className="grid gap-6 sm:grid-cols-2">
-          <div className="bg-blue-100 border border-blue-300 rounded-lg p-6 text-center">
-            <h2 className="text-xl font-semibold text-gray-800 mb-2">
-              Featured Jobs
-            </h2>
-
-            {featuredJobs.map((job) => (
-              <JobCard
-                key={job.id}
-                title={job.title}
-                company={job.company}
-                budget={job.budget}
-              />
-            ))}
+      <section className="grid gap-6 lg:grid-cols-2">
+        <div className="card p-6 ring-1 ring-brand-100">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="section-title">{featuredTitle}</h2>
+            <span className="rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-medium text-brand-700">
+              {featuredCountLabel}
+            </span>
           </div>
-
-          <div className="bg-white border border-gray-200 rounded-lg p-6">
-            <h2 className="text-xl font-semibold text-gray-800 mb-2">
-              All Jobs
-            </h2>
-            {jobs.map((job) => (
-              <JobCard
-                key={job.id}
-                title={job.title}
-                company={job.company}
-                budget={job.budget}
-              />
-            ))}
+          <div className="space-y-4">
+            {featuredJobs.length === 0 ? (
+              <p className="text-sm text-slate-500">{featuredEmpty}</p>
+            ) : (
+              featuredJobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  jobId={job.id}
+                  title={job.title}
+                  company={job.client.name}
+                  budget={job.budget}
+                  featured
+                  linkToDetail
+                  badge={featuredBadge}
+                  applicantIds={job.applications?.map(
+                    (application) => application.freelancerId
+                  )}
+                />
+              ))
+            )}
           </div>
-        </section>
-      </main>
-    </>
-  );
+        </div>
+
+        <div className="card p-6">
+          <div className="mb-5 flex items-center justify-between">
+            <h2 className="section-title">All Jobs</h2>
+            <span className="text-sm text-slate-500">{jobs.length} total</span>
+          </div>
+          <div className="space-y-4">
+            {jobs.length === 0 ? (
+              <p className="text-sm text-slate-500">No jobs posted yet.</p>
+            ) : (
+              jobs.map((job) => (
+                <JobCard
+                  key={job.id}
+                  jobId={job.id}
+                  title={job.title}
+                  company={job.client.name}
+                  budget={job.budget}
+                />
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+    </div>
+  )
 }

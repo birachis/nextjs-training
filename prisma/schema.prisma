@@ -100,4 +100,6 @@ model Application {
 
   coverLetter   String
   createdAt     DateTime @default(now())
+
+  @@unique([freelancerId, jobId])
 }
