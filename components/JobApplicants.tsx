@@ -42,7 +42,7 @@ export default function JobApplicants({ applications }: JobApplicantsProps) {
                 </p>
               </div>
               <time
-                dateTime={application.createdAt}
+                dateTime={new Date(application.createdAt).toISOString()}
                 className="text-xs text-slate-400"
               >
                 {new Date(application.createdAt).toLocaleDateString("en-ET", {

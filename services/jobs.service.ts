@@ -112,3 +112,12 @@ export async function deleteJob(jobId: string) {
     }),
   ])
 }
+
+export async function getJobOwnerId(jobId: string) {
+  const job = await prisma.job.findUnique({
+    where: { id: jobId },
+    select: { clientId: true },
+  })
+
+  return job?.clientId ?? null
+}

@@ -1,7 +1,7 @@
 export type JobApplication = {
   id: string
   coverLetter: string
-  createdAt: string
+  createdAt: string | Date
   freelancerId: string
   jobId: string
   freelancer: {

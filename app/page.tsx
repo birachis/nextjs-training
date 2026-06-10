@@ -3,7 +3,7 @@ import Link from "next/link"
 import JobCard from "@/components/JobCard"
 import { getJobs } from "@/lib/api/jobs.server"
 import { isClient, isFreelancer } from "@/lib/auth/roles"
-import { getServerSession } from "@/lib/auth/session.server"
+import { getSession } from "@/lib/server/session"
 import {
   getAppliedJobsByFreelancerId,
   getJobsByClientId,
@@ -18,7 +18,7 @@ type HomeJob = {
 }
 
 export default async function Home() {
-  const [jobs, session] = await Promise.all([getJobs(), getServerSession()])
+  const [jobs, session] = await Promise.all([getJobs(), getSession()])
   const user = session?.user
 
   let featuredJobs: HomeJob[] = jobs.slice(0, 2)

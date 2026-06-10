@@ -1,11 +1,10 @@
 import { NextRequest } from "next/server"
 
-import { auth } from "@/lib/auth"
-import { isFreelancer } from "@/lib/auth/roles"
-import { applicationSchema } from "@/lib/validations/application.schema"
+import { requireRoleFromRequest } from "@/lib/server/session-request"
+import { applyJobSchema } from "@/lib/validations/application.schema"
 import {
   createApplication,
-  findApplication,
+  hasApplied,
 } from "@/services/applications.service"
 import { getJobById } from "@/services/jobs.service"
 
@@ -21,37 +20,29 @@ export async function POST(
 ) {
   try {
     const { jobId } = await params
+    const authResult = await requireRoleFromRequest(request, ["FREELANCER"])
 
-    const session = await auth.api.getSession({
-      headers: request.headers,
-    })
-
-    if (!session?.user) {
-      return Response.json(
-        { error: "You must be logged in to apply" },
-        { status: 401 }
-      )
+    if ("error" in authResult) {
+      return authResult.error
     }
 
-    if (!isFreelancer(session.user.role)) {
-      return Response.json(
-        { error: "Only freelancers can apply to jobs" },
-        { status: 403 }
-      )
-    }
-
+    const { session } = authResult
     const job = await getJobById(jobId)
 
     if (!job) {
       return Response.json({ error: "Job not found" }, { status: 404 })
     }
 
-    const existingApplication = await findApplication(
-      jobId,
-      session.user.id
-    )
+    if (job.clientId === session.user.id) {
+      return Response.json(
+        { error: "You cannot apply to your own job" },
+        { status: 403 }
+      )
+    }
 
-    if (existingApplication) {
+    const alreadyApplied = await hasApplied(jobId, session.user.id)
+
+    if (alreadyApplied) {
       return Response.json(
         { error: "You have already applied to this job" },
         { status: 409 }
@@ -59,7 +50,7 @@ export async function POST(
     }
 
     const body = await request.json()
-    const validated = applicationSchema.safeParse(body)
+    const validated = applyJobSchema.safeParse(body)
 
     if (!validated.success) {
       return Response.json(
@@ -76,7 +67,7 @@ export async function POST(
 
     return Response.json(application, { status: 201 })
   } catch (error) {
-    console.error("Failed to submit application:", error)
+    console.error("Failed to apply to job:", error)
 
     return Response.json(
       { error: "Failed to submit application" },

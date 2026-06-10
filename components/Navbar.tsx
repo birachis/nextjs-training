@@ -69,6 +69,9 @@ export default function Navbar() {
                 </span>
                 <span className="text-sm font-medium text-slate-700">
                   {user.name}
+                  <span className="ml-2 text-xs font-normal text-slate-400">
+                    ({user.role})
+                  </span>
                 </span>
               </div>
               <button

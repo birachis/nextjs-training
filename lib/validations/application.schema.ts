@@ -1,9 +1,16 @@
 import { z } from "zod"
 
-export const applicationSchema = z.object({
+export const applyJobSchema = z.object({
   coverLetter: z
     .string()
-    .min(30, "Cover letter must be at least 30 characters"),
+    .min(20, "Cover letter must be at least 20 characters")
+    .max(2000, "Cover letter must be at most 2000 characters"),
 })
 
-export type ApplicationFormValues = z.infer<typeof applicationSchema>
+export type ApplyJobFormValues = z.infer<typeof applyJobSchema>
+
+/** @deprecated Use applyJobSchema */
+export const applicationSchema = applyJobSchema
+
+/** @deprecated Use ApplyJobFormValues */
+export type ApplicationFormValues = ApplyJobFormValues

@@ -6,18 +6,6 @@ type CreateApplicationData = {
   coverLetter: string
 }
 
-export async function findApplication(
-  jobId: string,
-  freelancerId: string
-) {
-  return prisma.application.findFirst({
-    where: {
-      jobId,
-      freelancerId,
-    },
-  })
-}
-
 export async function createApplication(data: CreateApplicationData) {
   return prisma.application.create({
     data,
@@ -27,8 +15,43 @@ export async function createApplication(data: CreateApplicationData) {
           id: true,
           name: true,
           email: true,
+          role: true,
         },
       },
     },
+  })
+}
+
+export async function getApplicationsByJobId(jobId: string) {
+  return prisma.application.findMany({
+    where: { jobId },
+    include: {
+      freelancer: {
+        select: {
+          id: true,
+          name: true,
+          email: true,
+        },
+      },
+    },
+    orderBy: { createdAt: "desc" },
+  })
+}
+
+export async function hasApplied(jobId: string, freelancerId: string) {
+  const application = await prisma.application.findFirst({
+    where: { jobId, freelancerId },
+    select: { id: true },
+  })
+
+  return Boolean(application)
+}
+
+export async function getApplicationByFreelancerAndJob(
+  jobId: string,
+  freelancerId: string
+) {
+  return prisma.application.findFirst({
+    where: { jobId, freelancerId },
   })
 }

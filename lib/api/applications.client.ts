@@ -1,9 +1,9 @@
-import type { ApplicationFormValues } from "@/lib/validations/application.schema"
+import type { ApplyJobFormValues } from "@/lib/validations/application.schema"
 
 import type { JobApplication } from "./jobs.types"
 
-export async function applyToJob(jobId: string, data: ApplicationFormValues) {
-  const response = await fetch(`/api/jobs/${jobId}/applications`, {
+export async function applyToJob(jobId: string, data: ApplyJobFormValues) {
+  const response = await fetch(`/api/jobs/${jobId}/apply`, {
     method: "POST",
     credentials: "include",
     headers: {

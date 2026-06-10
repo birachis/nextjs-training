@@ -1,26 +1,23 @@
 import Link from "next/link"
 
+import CreateJobLink from "@/components/CreateJobLink"
 import { getJobs } from "@/lib/api/jobs.server"
-import { isClient } from "@/lib/auth/roles"
-import { getServerSession } from "@/lib/auth/session.server"
 import { formatBudget } from "@/lib/utils"
 
 export default async function JobsPage() {
-  const [jobs, session] = await Promise.all([getJobs(), getServerSession()])
-  const canPostJob = isClient(session?.user?.role)
+  const jobs = await getJobs()
 
   return (
     <div className="page-container">
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="page-title">Available Jobs</h1>
+          <p className="mt-2 text-slate-600">
+            {jobs.length} {jobs.length === 1 ? "opportunity" : "opportunities"} waiting for you
+          </p>
         </div>
 
-        {canPostJob && (
-          <Link href="/jobs/create" className="btn-primary shrink-0">
-            Post a job
-          </Link>
-        )}
+        <CreateJobLink />
       </div>
 
       {jobs.length === 0 ? (
@@ -29,11 +26,7 @@ export default async function JobsPage() {
           <p className="mt-2 max-w-sm text-sm text-slate-500">
             Be the first to post a project and find talented freelancers.
           </p>
-          {canPostJob && (
-            <Link href="/jobs/create" className="btn-primary mt-6">
-              Create the first job
-            </Link>
-          )}
+          <CreateJobLink className="mt-6" />
         </div>
       ) : (
         <div className="space-y-3">
@@ -42,7 +35,7 @@ export default async function JobsPage() {
               <article className="card card-hover group p-5">
                 <div className="flex items-start justify-between gap-4">
                   <div className="min-w-0">
-                    <h2 className="text-md font-bold text-white group-hover:text-brand-600 transition-colors">
+                    <h2 className="font-semibold text-slate-900 transition-colors group-hover:text-brand-600">
                       {job.title}
                     </h2>
                     {job.description && (

@@ -8,8 +8,8 @@ import { useForm } from "react-hook-form"
 import { applyToJob } from "@/lib/api/applications.client"
 import { formatApiError } from "@/lib/format-api-error"
 import {
-  applicationSchema,
-  type ApplicationFormValues,
+  applyJobSchema,
+  type ApplyJobFormValues,
 } from "@/lib/validations/application.schema"
 
 type ApplyJobButtonProps = {
@@ -34,8 +34,8 @@ export default function ApplyJobButton({
     handleSubmit,
     reset,
     formState: { errors, isSubmitting },
-  } = useForm<ApplicationFormValues>({
-    resolver: zodResolver(applicationSchema),
+  } = useForm<ApplyJobFormValues>({
+    resolver: zodResolver(applyJobSchema),
     defaultValues: {
       coverLetter: "",
     },
@@ -46,7 +46,7 @@ export default function ApplyJobButton({
     reset()
   }
 
-  async function onSubmit(data: ApplicationFormValues) {
+  async function onSubmit(data: ApplyJobFormValues) {
     const result = await applyToJob(jobId, data)
 
     if ("error" in result) {
@@ -96,7 +96,7 @@ export default function ApplyJobButton({
               Apply to this job
             </h2>
             <p className="mt-1 text-sm text-slate-500">
-              Write a cover letter of at least 30 characters explaining why you
+              Write a cover letter of at least 20 characters explaining why you
               are a good fit.
             </p>
 
